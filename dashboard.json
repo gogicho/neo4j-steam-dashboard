@@ -1,0 +1,767 @@
+{
+  "title": "Steam Games Analytics Dashboard",
+  "version": "2.4",
+  "settings": {
+    "pagenumber": 2,
+    "editable": true,
+    "fullscreenEnabled": false,
+    "parameters": {
+      "undefined": "",
+      "undefined_display": "",
+      "neodash_neodash_genre": "Casual",
+      "neodash_neodash_genre_display": "Casual",
+      "neodash_genre": "Action",
+      "neodash_genre_display": "Action",
+      "neodash_tag": "Survival Horror",
+      "neodash_tag_display": "Survival Horror",
+      "neodash_min_price": 0,
+      "neodash_min_price_display": "0",
+      "neodash_min_rating": 60,
+      "neodash_min_rating_display": 60,
+      "neodash_developer": "Rockstar North",
+      "neodash_developer_display": "Rockstar North",
+      "neodash_year": 2018,
+      "neodash_year_display": 2018,
+      "neodash_trend_year": 2025,
+      "neodash_trend_year_display": 2025,
+      "neodash_platform": "Windows",
+      "neodash_platform_display": "Windows"
+    },
+    "theme": "light"
+  },
+  "pages": [
+    {
+      "title": "Game Explorer",
+      "reports": [
+        {
+          "id": "b27a8f27-6513-40ba-ba30-19677eea8849",
+          "title": "Select Genre",
+          "query": "MATCH (g:Genre)\nWHERE g.name IN [\n  'Action', 'Adventure', 'Casual', 'Free To Play',\n  'Indie', 'Massively Multiplayer', 'Racing',\n  'RPG', 'Simulation', 'Sports', 'Strategy', 'Early Access',\n  'Audio Production'\n]\nRETURN g.name AS value\nORDER BY g.name",
+          "width": 5,
+          "height": 2,
+          "x": 0,
+          "y": 2,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Genre",
+            "parameterName": "neodash_genre"
+          },
+          "schema": []
+        },
+        {
+          "id": "b17760f9-8b67-45af-a936-12eede8767bc",
+          "title": "Minimum Price ($)",
+          "query": "UNWIND [0,5,10,15,20,25,30,35,40,45,50,55,60] AS value\nRETURN value\nORDER BY value\n\n",
+          "width": 6,
+          "height": 2,
+          "x": 18,
+          "y": 2,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Min Price",
+            "parameterName": "neodash_min_price"
+          },
+          "schema": []
+        },
+        {
+          "id": "3b0cb54e-899a-49bb-8411-8e2344cf2081",
+          "title": "Search by Tag",
+          "query": "MATCH (t:Tag)\nRETURN t.name AS value\nORDER BY t.name",
+          "width": 6,
+          "height": 2,
+          "x": 5,
+          "y": 2,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Tag",
+            "parameterName": "neodash_tag"
+          },
+          "schema": []
+        },
+        {
+          "id": "e6e9c0af-f926-4df5-8db3-23122f8a77bd",
+          "title": "Minimum Approval Rating (%)",
+          "query": "UNWIND [0,10,20,30,40,50,60,70,80,90,100] AS value\nRETURN value\nORDER BY value\n\n\n",
+          "width": 7,
+          "height": 2,
+          "x": 11,
+          "y": 2,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Min Rating",
+            "parameterName": "neodash_min_rating"
+          },
+          "schema": []
+        },
+        {
+          "id": "a095feae-658b-4554-8e58-88068530b6cf",
+          "title": "Game Network: Genre & Tag Connections",
+          "query": "MATCH path1 = (d:Developer)-[:DEVELOPED]->(g:Game)-[:BELONGS_TO]->(ge:Genre)\nWHERE ge.name = $neodash_genre\nAND g.price >= $neodash_min_price\nAND g.approval_rating >= $neodash_min_rating\nMATCH path2 = (g)-[:TAGGED_WITH]->(t:Tag)\nWHERE t.name = $neodash_tag\nRETURN path1, path2\nLIMIT 25",
+          "width": 24,
+          "height": 6,
+          "x": 0,
+          "y": 4,
+          "type": "graph",
+          "selection": {
+            "Developer": "name",
+            "Game": "name",
+            "Genre": "name",
+            "Tag": "name"
+          },
+          "settings": {
+            "downloadImageEnabled": true
+          },
+          "schema": [
+            [
+              "Developer",
+              "name",
+              "country",
+              "latitude",
+              "longitude"
+            ],
+            [
+              "Game",
+              "achievements",
+              "release_year",
+              "approval_rating",
+              "owners",
+              "positive_reviews",
+              "windows",
+              "mac",
+              "negative_reviews",
+              "price",
+              "linux",
+              "name",
+              "is_indie",
+              "avg_playtime",
+              "app_id"
+            ],
+            [
+              "Genre",
+              "name"
+            ],
+            [
+              "Tag",
+              "name"
+            ]
+          ]
+        },
+        {
+          "id": "e620cdb7-5f48-41b8-a9ac-10a92a2b37ec",
+          "title": "Average Approval Rating by Genre",
+          "query": "MATCH (g:Game)-[:BELONGS_TO]->(ge:Genre)\nWHERE g.price >= $neodash_min_price\nAND g.approval_rating >= $neodash_min_rating\nAND ge.name IN [\n  'Action', 'Adventure', 'Casual', 'Free To Play',\n  'Indie', 'Massively Multiplayer', 'Racing',\n  'RPG', 'Simulation', 'Sports', 'Strategy', \n  'Early Access', 'Audio Production'\n]\nRETURN ge.name AS Genre, round(avg(g.approval_rating)) AS AvgRating\nORDER BY AvgRating DESC\n\n\n",
+          "width": 24,
+          "height": 5,
+          "x": 0,
+          "y": 14,
+          "type": "bar",
+          "selection": {
+            "index": "Genre",
+            "value": "AvgRating",
+            "key": "(none)"
+          },
+          "settings": {
+            "colors": "category10",
+            "hideSelections": false,
+            "marginBottom": 85,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "6b8eac82-2c64-4c6d-bf99-15d9f170d594",
+          "title": "Top Games in Selected Genre + Tag",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)-[:BELONGS_TO]->(ge:Genre)\nWHERE ge.name = $neodash_genre\nAND g.price >= $neodash_min_price\nAND g.approval_rating >= $neodash_min_rating\nWITH g, collect(d.name) AS developers\nMATCH (g)-[:TAGGED_WITH]->(t:Tag)\nWHERE t.name = $neodash_tag\nRETURN g.name AS Game,\n       reduce(s = '', dev IN developers | s + CASE WHEN s = '' THEN dev ELSE ', ' + dev END) AS Developers,\n       g.price AS Price,\n       g.approval_rating AS Rating,\n       g.avg_playtime AS AvgPlaytime,\n       g.owners AS Owners\nORDER BY g.owners DESC\nLIMIT 10\n\n",
+          "width": 12,
+          "height": 4,
+          "x": 12,
+          "y": 10,
+          "type": "table",
+          "selection": {},
+          "settings": {
+            "allowDownload": true
+          }
+        },
+        {
+          "id": "a2167161-4fc2-4cee-ab88-37a655c69e39",
+          "title": "Top Games in Selected Genre",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)-[:BELONGS_TO]->(ge:Genre)\nWHERE ge.name = $neodash_genre\nAND g.price >= $neodash_min_price\nAND g.approval_rating >= $neodash_min_rating\nWITH g, collect(d.name) AS developers\nRETURN g.name AS Game,\n       reduce(s = '', dev IN developers | s + CASE WHEN s = '' THEN dev ELSE ', ' + dev END) AS Developers,\n       g.price AS Price,\n       g.approval_rating AS Rating,\n       g.avg_playtime AS AvgPlaytime,\n       g.owners AS Owners\nORDER BY g.owners DESC\nLIMIT 10\n\n\n",
+          "width": 12,
+          "height": 4,
+          "x": 0,
+          "y": 10,
+          "type": "table",
+          "selection": {},
+          "settings": {
+            "allowDownload": true
+          }
+        },
+        {
+          "id": "9cdc2985-b496-4ac3-abf8-b4845e0971e5",
+          "title": "Most Common Genre Combinations",
+          "query": "MATCH (g:Game)-[:BELONGS_TO]->(ge1:Genre),\n      (g)-[:BELONGS_TO]->(ge2:Genre)\nWHERE ge1.name < ge2.name\nAND ge1.name IN [\n  'Action', 'Adventure', 'Casual', 'Free To Play',\n  'Indie', 'Massively Multiplayer', 'Racing',\n  'RPG', 'Simulation', 'Sports', 'Strategy',\n  'Early Access', 'Audio Production'\n]\nAND ge2.name IN [\n  'Action', 'Adventure', 'Casual', 'Free To Play',\n  'Indie', 'Massively Multiplayer', 'Racing',\n  'RPG', 'Simulation', 'Sports', 'Strategy',\n  'Early Access', 'Audio Production'\n]\nRETURN ge1.name + ' + ' + ge2.name AS GenreCombination,\n       count(g) AS GameCount\nORDER BY GameCount DESC\nLIMIT 15\n\n\n",
+          "width": 24,
+          "height": 5,
+          "x": 0,
+          "y": 19,
+          "type": "bar",
+          "selection": {
+            "index": "GenreCombination",
+            "value": "GameCount",
+            "key": "(none)"
+          },
+          "settings": {
+            "hideSelections": false,
+            "padding": 0.25,
+            "expandHeightForLegend": false,
+            "legend": false,
+            "valueScale": "linear",
+            "positionLabel": "bottom",
+            "innerPadding": 1,
+            "marginBottom": 85,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "eb813d54-ed31-41ce-86b3-76b114a58ce5",
+          "title": "Game Explorer",
+          "query": "This page allows you to explore Steam games interactively. \nUse the selectors below to filter games by **genre**, **tag**, **minimum price**, and **minimum approval rating**.\n\n- The **Game Network** graph shows connections between games, developers, genres and tags\n- The **bar charts** compare average approval ratings across all genres and show most common combinations of genres across the games\n- The **genre combinations** chart reveals which genres most commonly appear together\n- The **table** lists the top games matching your selected filters\n\n\n",
+          "width": 24,
+          "height": 2,
+          "x": 0,
+          "y": 0,
+          "type": "text",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        }
+      ]
+    },
+    {
+      "title": "Developer & Publisher Insights",
+      "reports": [
+        {
+          "id": "43976a30-730e-4ff5-beb6-83c9aaff456c",
+          "title": "Search Developer",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWITH d, count(g) AS gameCount\nWHERE gameCount >= 2\nRETURN d.name AS value\nORDER BY d.name\n\n\n",
+          "width": 6,
+          "height": 2,
+          "x": 0,
+          "y": 3,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Developer",
+            "parameterName": "neodash_developer"
+          },
+          "schema": []
+        },
+        {
+          "id": "38891b2b-57d0-4520-8dfa-ebdb85117c05",
+          "title": "Release Year",
+          "query": "UNWIND range(2000, 2025) AS value\nRETURN value\nORDER BY value\n\n\n",
+          "width": 6,
+          "height": 2,
+          "x": 6,
+          "y": 3,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Year",
+            "parameterName": "neodash_year"
+          },
+          "schema": []
+        },
+        {
+          "id": "3552ccec-0112-4260-b1a7-702fa2fc4d56",
+          "title": "Developer → Game → Publisher Network",
+          "query": "MATCH path1 = (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE d.name = $neodash_developer\nMATCH path2 = (p:Publisher)-[:PUBLISHED]->(g)\nRETURN path1, path2\nLIMIT 50\n\n\n",
+          "width": 24,
+          "height": 5,
+          "x": 0,
+          "y": 10,
+          "type": "graph",
+          "selection": {
+            "Developer": "name",
+            "Game": "name",
+            "Publisher": "name"
+          },
+          "settings": {
+            "frozen": true,
+            "downloadImageEnabled": true
+          },
+          "schema": [
+            [
+              "Developer",
+              "country",
+              "latitude",
+              "name",
+              "longitude"
+            ],
+            [
+              "Game",
+              "achievements",
+              "release_year",
+              "approval_rating",
+              "owners",
+              "positive_reviews",
+              "windows",
+              "mac",
+              "negative_reviews",
+              "price",
+              "linux",
+              "name",
+              "is_indie",
+              "avg_playtime",
+              "app_id"
+            ],
+            [
+              "Publisher",
+              "name"
+            ]
+          ]
+        },
+        {
+          "id": "84f999f7-ef67-43ec-bf3f-ff8403d15119",
+          "title": "Top 15 Developers by Average Approval Rating",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE g.release_year <= $neodash_year\nWITH d, round(avg(g.approval_rating)) AS AvgRating, count(g) AS GameCount\nWHERE GameCount >= 2\nRETURN d.name AS Developer, AvgRating\nORDER BY AvgRating DESC\nLIMIT 15\n\n\n",
+          "width": 12,
+          "height": 5,
+          "x": 0,
+          "y": 5,
+          "type": "bar",
+          "selection": {
+            "index": "Developer",
+            "value": "AvgRating",
+            "key": "(none)"
+          },
+          "settings": {
+            "marginBottom": 85,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "eab785ad-1772-4995-8196-6d4c232cd283",
+          "title": "Game Releases per Year",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE d.name = $neodash_developer\nRETURN g.release_year AS Year, count(g) AS Releases\nORDER BY Year\n",
+          "width": 12,
+          "height": 3,
+          "x": 12,
+          "y": 3,
+          "type": "line",
+          "selection": {
+            "x": "Year",
+            "value": [
+              "Releases"
+            ]
+          },
+          "settings": {
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "aa2948f1-b938-4628-8e7d-d107359a2751",
+          "title": "Developer Statistics",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE g.release_year <= $neodash_year\nWITH d, \n     count(g) AS TotalGames,\n     round(avg(g.approval_rating)) AS AvgRating,\n     round(avg(g.price)) AS AvgPrice,\n     sum(g.owners) AS TotalOwners\nWHERE TotalGames >= 2\nRETURN d.name AS Developer,\n       TotalGames,\n       AvgRating,\n       AvgPrice,\n       TotalOwners\nORDER BY TotalOwners DESC\nLIMIT 20\n\n",
+          "width": 12,
+          "height": 4,
+          "x": 12,
+          "y": 6,
+          "type": "table",
+          "selection": {},
+          "settings": {
+            "allowDownload": true
+          },
+          "schema": []
+        },
+        {
+          "id": "8405e728-9f7d-4961-9491-2784d37522eb",
+          "title": "Top Developers by Genre Diversity",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)-[:BELONGS_TO]->(ge:Genre)\nWITH d, count(DISTINCT ge) AS GenreCount, \n     count(DISTINCT g) AS TotalGames,\n     collect(DISTINCT ge.name) AS Genres\nWHERE TotalGames >= 2\nRETURN d.name AS Developer,\n       TotalGames,\n       GenreCount AS UniqueGenres,\n       reduce(s = '', g IN Genres | s + CASE WHEN s = '' THEN g ELSE ', ' + g END) AS GenreList\nORDER BY UniqueGenres DESC, TotalGames DESC\nLIMIT 20\n\n\n",
+          "width": 11,
+          "height": 5,
+          "x": 0,
+          "y": 19,
+          "type": "table",
+          "selection": {},
+          "settings": {
+            "allowDownload": true
+          }
+        },
+        {
+          "id": "828941fe-71db-400a-9e30-dc3bd860b745",
+          "title": "Top Publishers by Genre Diversity",
+          "query": "MATCH (p:Publisher)-[:PUBLISHED]->(g:Game)-[:BELONGS_TO]->(ge:Genre)\nWITH p, count(DISTINCT ge) AS UniqueGenres, \n     count(DISTINCT g) AS TotalGames\nWHERE TotalGames >= 3\nRETURN p.name AS Publisher,\n       UniqueGenres\nORDER BY UniqueGenres DESC\nLIMIT 15\n\n\n",
+          "width": 13,
+          "height": 5,
+          "x": 11,
+          "y": 15,
+          "type": "bar",
+          "selection": {
+            "index": "Publisher",
+            "value": "UniqueGenres",
+            "key": "(none)"
+          },
+          "settings": {
+            "marginBottom": 85,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "9dba3d88-3fe6-404d-8b9d-6078949091c4",
+          "title": "Developer Collaboration Network",
+          "query": "MATCH (d1:Developer)-[:DEVELOPED]->(g:Game)<-[:DEVELOPED]-(d2:Developer)\nWHERE d1.name < d2.name\nWITH d1, d2, collect(g.name) AS SharedGames, count(g) AS CollabCount\nWHERE CollabCount >= 1\nMATCH p1 = (d1)-[:DEVELOPED]->(g:Game)<-[:DEVELOPED]-(d2)\nRETURN p1\nLIMIT 50\n\n\n",
+          "width": 24,
+          "height": 5,
+          "x": 0,
+          "y": 24,
+          "type": "graph",
+          "selection": {
+            "Developer": "name",
+            "Game": "name"
+          },
+          "settings": {
+            "downloadImageEnabled": true
+          },
+          "schema": [
+            [
+              "Developer",
+              "name",
+              "country",
+              "latitude",
+              "longitude"
+            ],
+            [
+              "Game",
+              "achievements",
+              "release_year",
+              "approval_rating",
+              "owners",
+              "positive_reviews",
+              "windows",
+              "mac",
+              "negative_reviews",
+              "price",
+              "linux",
+              "name",
+              "is_indie",
+              "avg_playtime",
+              "app_id"
+            ]
+          ]
+        },
+        {
+          "id": "8dec3009-d52d-456e-a2d3-3e0d6f959170",
+          "title": "Developer & Publisher Insights",
+          "query": "This page focuses on the people creating the games. \nUse the **developer search** to look into a specific studio, and the **year slider** to filter by release period.\n\n- The **line chart** shows a selected developer's release history over time\n- The **bar charts** rank developers and publishers by rating and genre diversity\n- The **tables** provide detailed statistics on developer performance and genre versatility\n- The **Developer -> Publisher graph** shows the relationship between studios and their publishers\n- The **Collaboration Network** graph reveals which developers have worked together on shared games\n\n\n",
+          "width": 24,
+          "height": 3,
+          "x": 0,
+          "y": 0,
+          "type": "text",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        }
+      ]
+    },
+    {
+      "title": "Trends & Discovery",
+      "reports": [
+        {
+          "id": "4dbf42c3-d458-4b28-bb8c-1cdd92f1e31b",
+          "title": "Select Platform",
+          "query": "UNWIND ['Windows', 'Mac', 'Linux'] AS value\nRETURN value\n\n\n",
+          "width": 7,
+          "height": 2,
+          "x": 0,
+          "y": 3,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Platform",
+            "parameterName": "neodash_platform"
+          },
+          "schema": []
+        },
+        {
+          "id": "44400527-2db2-4c1f-b1af-755133943743",
+          "title": "Select Year",
+          "query": "UNWIND range(2000, 2025) AS value\nRETURN value\nORDER BY value\n\n\n",
+          "width": 7,
+          "height": 2,
+          "x": 7,
+          "y": 3,
+          "type": "select",
+          "selection": {},
+          "settings": {
+            "type": "Custom Query",
+            "entityType": "Trend Year",
+            "parameterName": "neodash_trend_year"
+          },
+          "schema": []
+        },
+        {
+          "id": "a9033562-c8d7-4a81-a0b8-5dea25e95dd3",
+          "title": "Average Game Price per Year",
+          "query": "MATCH (g:Game)\nWHERE g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nAND g.price > 0\nRETURN g.release_year AS Year, round(avg(g.price)) AS AvgPrice\nORDER BY Year\n\n\n",
+          "width": 14,
+          "height": 3,
+          "x": 0,
+          "y": 5,
+          "type": "line",
+          "selection": {
+            "x": "Year",
+            "value": [
+              "AvgPrice"
+            ]
+          },
+          "settings": {
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "e9f9ae3c-8ae2-4d93-bf20-cc9715b53de7",
+          "title": "Top 20 Most Common Tags",
+          "query": "MATCH (g:Game)-[:TAGGED_WITH]->(t:Tag)\nWHERE g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nRETURN t.name AS Tag, count(g) AS GameCount\nORDER BY GameCount DESC\nLIMIT 20\n\n\n",
+          "width": 10,
+          "height": 5,
+          "x": 14,
+          "y": 3,
+          "type": "bar",
+          "selection": {
+            "index": "Tag",
+            "value": "GameCount",
+            "key": "(none)"
+          },
+          "settings": {
+            "marginBottom": 65,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "4f6b87eb-90bf-4ea6-93e9-747844f998cc",
+          "title": "Hidden Gems",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE g.approval_rating >= 85\nAND g.price <= 10\nAND g.owners <= 500000\nAND g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nWITH g, collect(d.name) AS developers\nRETURN g.name AS Game,\n       reduce(s = '', dev IN developers | s + CASE WHEN s = '' THEN dev ELSE ', ' + dev END) AS Developers,\n       g.price AS Price,\n       g.approval_rating AS Rating,\n       g.owners AS Owners,\n       g.release_year AS Year\nORDER BY g.approval_rating DESC\nLIMIT 15\n\n\n",
+          "width": 24,
+          "height": 4,
+          "x": 0,
+          "y": 8,
+          "type": "table",
+          "selection": {},
+          "settings": {
+            "allowDownload": true,
+            "downloadImageEnabled": false
+          }
+        },
+        {
+          "id": "09471778-65e0-4d63-9240-5eb6f6c49e54",
+          "title": "Total Games in Database",
+          "query": "MATCH (g:Game)\nRETURN count(g) AS value\n\n\n",
+          "width": 8,
+          "height": 2,
+          "x": 0,
+          "y": 12,
+          "type": "value",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        },
+        {
+          "id": "62de2b80-85fa-401f-a642-2f53b9942dbc",
+          "title": "Total Developers",
+          "query": "MATCH (d:Developer)\nRETURN count(d) AS value\n\n\n",
+          "width": 8,
+          "height": 2,
+          "x": 8,
+          "y": 12,
+          "type": "value",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        },
+        {
+          "id": "83867ffb-67ca-4d24-a516-36414aeff5af",
+          "title": "Total Publishers",
+          "query": "MATCH (p:Publisher)\nRETURN count(p) AS value\n\n\n",
+          "width": 8,
+          "height": 2,
+          "x": 16,
+          "y": 12,
+          "type": "value",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        },
+        {
+          "id": "572e5b34-8703-494b-81bd-3acb6eaa44f1",
+          "title": "Does Price Affect Quality? Avg. Rating by Price Bracket",
+          "query": "MATCH (g:Game)\nWHERE g.price > 0\nAND g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nWITH g,\n  CASE\n    WHEN g.price <= 5 THEN '1. $0-5'\n    WHEN g.price <= 10 THEN '2. $5-10'\n    WHEN g.price <= 20 THEN '3. $10-20'\n    WHEN g.price <= 30 THEN '4. $20-30'\n    WHEN g.price <= 50 THEN '5. $30-50'\n    ELSE '6. $50+'\n  END AS PriceBracket\nRETURN PriceBracket, round(avg(g.approval_rating)) AS AvgRating\nORDER BY PriceBracket\n\n\n",
+          "width": 11,
+          "height": 4,
+          "x": 0,
+          "y": 14,
+          "type": "bar",
+          "selection": {
+            "index": "PriceBracket",
+            "value": "AvgRating",
+            "key": "(none)"
+          },
+          "settings": {
+            "marginBottom": 45,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "8591e8d1-c360-4b2c-8ff4-0d20a366de31",
+          "title": "Cumulative Game Releases Over Time",
+          "query": "MATCH (g:Game)\nWHERE g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nWITH g.release_year AS Year, count(g) AS ReleasesPerYear\nORDER BY Year\nWITH collect({year: Year, count: ReleasesPerYear}) AS data\nUNWIND range(0, size(data)-1) AS i\nWITH data[i].year AS Year,\n     reduce(total = 0, j IN range(0, i) | total + data[j].count) AS CumulativeGames\nRETURN Year, CumulativeGames\nORDER BY Year\n\n\n",
+          "width": 13,
+          "height": 5,
+          "x": 11,
+          "y": 18,
+          "type": "line",
+          "selection": {
+            "x": "Year",
+            "value": [
+              "CumulativeGames"
+            ]
+          },
+          "settings": {
+            "colors": "dark2",
+            "marginLeft": 60,
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "85c6d9d1-949d-4842-ab2a-7a77e2fc20fb",
+          "title": "Platform Distribution",
+          "query": "MATCH (g:Game)\nWHERE g.release_year <= $neodash_trend_year\nWITH\n  sum(CASE WHEN g.windows = true THEN 1 ELSE 0 END) AS Windows,\n  sum(CASE WHEN g.mac = true THEN 1 ELSE 0 END) AS Mac,\n  sum(CASE WHEN g.linux = true THEN 1 ELSE 0 END) AS Linux\nUNWIND [\n  {platform: 'Windows', count: Windows},\n  {platform: 'Mac', count: Mac},\n  {platform: 'Linux', count: Linux}\n] AS row\nRETURN row.platform AS Platform, row.count AS Games\n\n\n",
+          "width": 11,
+          "height": 5,
+          "x": 0,
+          "y": 18,
+          "type": "pie",
+          "selection": {
+            "index": "Platform",
+            "value": "Games",
+            "key": "(none)"
+          },
+          "settings": {
+            "colors": "paired",
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "bbcdab3c-5c24-4cd4-94c1-e0b3523ac4ef",
+          "title": "Game Origins by Developer Country",
+          "query": "MATCH (d:Developer)-[:DEVELOPED]->(g:Game)\nWHERE d.country IS NOT NULL\nAND g.release_year <= $neodash_trend_year\nWITH d, count(DISTINCT g) AS TotalGames\nRETURN d\n\n\n\n\n",
+          "width": 13,
+          "height": 5,
+          "x": 11,
+          "y": 23,
+          "type": "map",
+          "selection": {
+            "Developer": "country"
+          },
+          "settings": {
+            "layerType": "markers",
+            "clusterMarkers": false,
+            "hideSelections": false,
+            "downloadImageEnabled": true
+          },
+          "schema": [
+            [
+              "Developer",
+              "country",
+              "latitude",
+              "name",
+              "longitude"
+            ]
+          ]
+        },
+        {
+          "id": "7b12967f-ce5f-4e8c-a2ef-fbd631b23588",
+          "title": "Genre Popularity Over Time",
+          "query": "MATCH (g:Game)-[:BELONGS_TO]->(ge:Genre)\nWHERE g.release_year >= 2000\nAND g.release_year <= $neodash_trend_year\nAND ge.name IN ['Action', 'RPG', 'Indie', 'Strategy', 'Simulation', 'Adventure']\nWITH g.release_year AS Year, ge.name AS Genre, count(g) AS Games\nRETURN Year,\n  sum(CASE WHEN Genre = 'Action' THEN Games ELSE 0 END) AS Action,\n  sum(CASE WHEN Genre = 'RPG' THEN Games ELSE 0 END) AS RPG,\n  sum(CASE WHEN Genre = 'Indie' THEN Games ELSE 0 END) AS Indie,\n  sum(CASE WHEN Genre = 'Strategy' THEN Games ELSE 0 END) AS Strategy,\n  sum(CASE WHEN Genre = 'Simulation' THEN Games ELSE 0 END) AS Simulation,\n  sum(CASE WHEN Genre = 'Adventure' THEN Games ELSE 0 END) AS Adventure\nORDER BY Year\n\n",
+          "width": 11,
+          "height": 5,
+          "x": 0,
+          "y": 23,
+          "type": "line",
+          "selection": {
+            "x": "Year",
+            "value": [
+              "RPG",
+              "Adventure",
+              "Action"
+            ]
+          },
+          "settings": {
+            "downloadImageEnabled": true
+          },
+          "schema": []
+        },
+        {
+          "id": "6654a8d8-7254-46d9-b756-41f652adafb1",
+          "title": "Trends & Discovery",
+          "query": "This page shows broader trends across the Steam games market.\nUse the **platform selector** and **year slider** to filter all reports.\n\n- The **bar chart** displays most common tags games carry on Steam\n- The **price trend** and **cumulative releases** lines show Steam's market growth\n- The **hidden gems table** surfaces highly rated but underplayed affordable games\n- The **price vs rating** chart answers whether expensive games are actually better\n- The **platform pie chart** shows the breakdown of Windows, Mac and Linux support\n- The **genre evolution** chart tracks how genre popularity has shifted over time\n- The **map** shows the geographic distribution of game developers worldwide\n\n\n",
+          "width": 24,
+          "height": 3,
+          "x": 0,
+          "y": 0,
+          "type": "text",
+          "selection": {},
+          "settings": {},
+          "schema": []
+        },
+        {
+          "id": "073fa744-1dac-4f8a-a5e8-be411500a499",
+          "title": "Game Rating Distribution",
+          "query": "MATCH (g:Game)\nWHERE g.release_year <= $neodash_trend_year\nAND CASE $neodash_platform\n  WHEN 'Windows' THEN g.windows = true\n  WHEN 'Mac' THEN g.mac = true\n  WHEN 'Linux' THEN g.linux = true\n  ELSE true\nEND\nWITH g,\n  CASE\n    WHEN g.approval_rating < 70 THEN '1. 60-70%'\n    WHEN g.approval_rating < 80 THEN '2. 70-80%'\n    WHEN g.approval_rating < 90 THEN '3. 80-90%'\n    WHEN g.approval_rating < 95 THEN '4. 90-95%'\n    ELSE '5. 95-100%'\n  END AS RatingRange\nRETURN RatingRange, count(g) AS GameCount\nORDER BY RatingRange\n\n\n",
+          "width": 13,
+          "height": 4,
+          "x": 11,
+          "y": 14,
+          "type": "bar",
+          "selection": {
+            "index": "RatingRange",
+            "value": "GameCount",
+            "key": "(none)"
+          },
+          "settings": {
+            "downloadImageEnabled": true,
+            "marginBottom": 60
+          },
+          "schema": []
+        }
+      ]
+    }
+  ],
+  "parameters": {},
+  "extensions": {
+    "active": true,
+    "activeReducers": []
+  },
+  "uuid": "0638205b-6b0e-43f4-9a91-1392336e0c17"
+}
